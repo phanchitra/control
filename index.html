@@ -286,18 +286,21 @@
     }
     .gantt-view {
       overflow-x: auto;
-      overflow-y: auto;
-      max-height: 600px;
+      overflow-y: hidden;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
     }
-    .gantt-timeline {
+    .gantt-inner {
       display: flex;
-      min-width: 1200px;
     }
-    .gantt-tasks {
-      flex: 0 0 300px;
+    .gantt-sidebar {
+      width: 250px;
+      flex-shrink: 0;
+      background: white;
       border-right: 2px solid #e2e8f0;
+      z-index: 20;
     }
-    .gantt-header-row {
+    .gantt-sidebar-header {
       height: 50px;
       border-bottom: 2px solid #e2e8f0;
       display: flex;
@@ -305,77 +308,72 @@
       padding: 0 16px;
       font-weight: 700;
       background: #f7fafc;
-      position: sticky;
-      top: 0;
-      z-index: 10;
+      color: #2d3748;
     }
-    .gantt-task-row {
+    .gantt-sidebar-item {
       height: 50px;
       border-bottom: 1px solid #e2e8f0;
       display: flex;
       align-items: center;
       padding: 0 16px;
       font-size: 14px;
-    }
-    .gantt-task-name {
-      font-weight: 600;
       color: #2d3748;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .gantt-chart {
+
+    .gantt-chart-area {
       flex: 1;
+      overflow-x: auto;
       position: relative;
     }
-    .gantt-dates {
+    .gantt-timeline-header {
       height: 50px;
-      border-bottom: 2px solid #e2e8f0;
       display: flex;
       background: #f7fafc;
-      position: sticky;
-      top: 0;
-      z-index: 10;
+      border-bottom: 2px solid #e2e8f0;
     }
     .gantt-date-cell {
-      flex: 1;
-      min-width: 80px;
+      flex-shrink: 0;
       border-right: 1px solid #e2e8f0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       color: #4a5568;
+      width: 50px; /* FIXED WIDTH FOR ALIGNMENT */
     }
-    .gantt-grid {
-      position: absolute;
-      top: 52px;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      display: flex;
+    .gantt-body {
+      position: relative;
     }
-    .gantt-grid-column {
-      flex: 1;
-      min-width: 80px;
-      border-right: 1px solid #f1f1f1;
-    }
-    .gantt-bars {
-      position: absolute;
-      top: 52px;
-      left: 0;
-      right: 0;
-      bottom: 0;
-    }
-    .gantt-bar-wrapper {
-      position: absolute;
-      left: 0;
-      right: 0;
+    .gantt-row {
       height: 50px;
+      border-bottom: 1px solid #e2e8f0;
+      position: relative;
+      background: white;
+    }
+    .gantt-grid-lines {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       display: flex;
-      align-items: center;
-      padding: 0 8px;
+      pointer-events: none;
+    }
+    .gantt-grid-line {
+      flex-shrink: 0;
+      width: 50px; /* MATCHES DATE CELL WIDTH */
+      border-right: 1px solid #f1f1f1;
+      height: 100%;
     }
     .gantt-bar {
-      height: 28px;
+      position: absolute;
+      height: 30px;
+      top: 10px;
       border-radius: 6px;
       display: flex;
       align-items: center;
@@ -384,13 +382,17 @@
       font-weight: 600;
       color: white;
       cursor: pointer;
-      transition: all 0.2s;
       box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+      white-space: nowrap;
+      overflow: hidden;
+      z-index: 10;
     }
     .gantt-bar:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+      z-index: 15;
     }
+
 
     /* List view */
     .list-container {
@@ -466,6 +468,10 @@
     .badge-project {
       background: #e9d8fd;
       color: #553c9a;
+    }
+    .badge-platform {
+      background: #c6f6d5;
+      color: #22543d;
     }
     .task-meta {
       display: flex;
@@ -564,82 +570,63 @@
     .calendar-grid {
       display: flex;
       flex-direction: column;
-      gap: 0;
-      background: white;
-      border-radius: 0;
-      padding: 0;
-      border: 2px solid #cbd5e0;
+      gap: 1px;
+      background: #e2e8f0; /* Borders via gap */
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
     }
     .calendar-week-row {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 0;
-      border-bottom: 2px solid #cbd5e0;
+      gap: 1px;
     }
-    .calendar-week-row:last-child {
-      border-bottom: none;
-    }
+    
     .calendar-day-header {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
+      background: white;
+      color: #4a5568;
       padding: 16px;
       text-align: center;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      border-radius: 0;
-      border-right: 2px solid #cbd5e0;
     }
-    .calendar-day-header:last-child {
-      border-right: none;
-    }
+    
     .calendar-day {
       background: white;
-      min-height: 140px;
-      padding: 12px;
+      min-height: 130px;
+      padding: 8px;
       position: relative;
       transition: all 0.2s;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      border-radius: 0;
-      box-shadow: none;
-      border-right: 2px solid #cbd5e0;
-      border-left: none;
-      border-top: none;
-      border-bottom: none;
     }
-    .calendar-day:last-child {
-      border-right: none;
-    }
+    
     .calendar-day:hover {
       background: #f7fafc;
-      box-shadow: none;
-      transform: none;
-      z-index: 1;
     }
     .calendar-day-number {
       font-weight: 700;
       color: #2d3748;
-      font-size: 20px;
-      width: 40px;
-      height: 40px;
+      font-size: 14px;
+      width: 28px;
+      height: 28px;
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 50%;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      align-self: flex-start; /* Align to top left */
     }
     .calendar-day.today .calendar-day-number {
-      background: linear-gradient(135deg, #4299e1 0%, #667eea 100%);
+      background: #4299e1;
       color: white;
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(66, 153, 225, 0.5);
     }
     .calendar-day.other-month {
-      background: #f9fafb;
-      opacity: 0.5;
+      background: #fbfbfc;
+      opacity: 0.6;
     }
     .calendar-day.other-month .calendar-day-number {
       color: #cbd5e0;
@@ -647,33 +634,42 @@
     .calendar-day-indicator {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       margin-top: auto;
     }
     .event-bar {
       width: 100%;
-      height: 22px;
-      border-radius: 5px;
+      min-height: 24px;
+      border-radius: 4px;
       display: flex;
       align-items: center;
-      padding: 0 8px;
+      padding: 2px 6px;
       font-size: 11px;
       font-weight: 600;
       color: white;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+      line-height: 1.3;
+    }
+    .event-bar .note-icon {
+      font-size: 10px;
+      margin-right: 4px;
+      opacity: 0.8;
+    }
+    .event-bar .platform-tag {
+      background: rgba(0,0,0,0.2);
+      padding: 0 3px;
+      border-radius: 3px;
+      margin-right: 4px;
+      font-size: 10px;
+      text-transform: uppercase;
     }
     .event-count {
       font-size: 11px;
-      color: white;
-      background: #718096;
-      padding: 4px 8px;
-      border-radius: 5px;
+      color: #718096;
+      padding: 2px 0;
       font-weight: 600;
       text-align: center;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
     .calendar-legend {
       display: flex;
@@ -933,6 +929,9 @@
         <div class="legend-item">
          <div class="legend-color" style="background: #f56565;"></div><span>Critical Priority</span>
         </div>
+        <div class="legend-item">
+         <span style="font-size:16px; margin-right:4px;">📝</span><span>Has Notes</span>
+        </div>
        </div>
       </div>
      </div>
@@ -963,13 +962,13 @@
     <form id="taskForm">
      <div class="form-grid">
 
-      <!-- Task Title -->
+      <!-- 1. Task Title -->
       <div class="form-group full-width">
         <label for="taskTitle" class="form-label">Task Title *</label>
         <input type="text" id="taskTitle" class="form-input" placeholder="Enter task title" required>
       </div>
 
-      <!-- Sub tasks (Description replaced) -->
+      <!-- 2. Sub Tasks -->
       <div class="form-group full-width">
         <label class="form-label">Sub Tasks</label>
         <div id="subTasksContainer" class="space-y-2"></div>
@@ -978,7 +977,7 @@
         </button>
       </div>
 
-      <!-- Status + Priority -->
+      <!-- 3. Status & 4. Priority -->
       <div class="form-row">
        <div class="form-group">
         <label for="taskStatus" class="form-label">Status *</label>
@@ -1000,7 +999,7 @@
        </div>
       </div>
 
-      <!-- Start / End date -->
+      <!-- 5. Start Date & 6. End Date -->
       <div class="form-row">
        <div class="form-group">
         <label for="taskStartDate" class="form-label">Start Date *</label>
@@ -1012,7 +1011,7 @@
        </div>
       </div>
 
-      <!-- Progress + Project / Assignee below -->
+      <!-- 7. Progress & 8. Project -->
       <div class="form-row">
        <div class="form-group">
         <label for="taskProgress" class="form-label">Progress (%)</label>
@@ -1024,15 +1023,28 @@
        </div>
       </div>
 
+      <!-- 9. Assignee & 10. Platform (New) -->
       <div class="form-row">
        <div class="form-group">
         <label for="taskAssignee" class="form-label">Assignee</label>
         <input type="text" id="taskAssignee" class="form-input" placeholder="Team member name">
        </div>
        <div class="form-group">
+        <label for="taskPlatform" class="form-label">Platform</label>
+        <select id="taskPlatform" class="form-select">
+          <option value="">None</option>
+          <option value="LinkedIn">LinkedIn</option>
+          <option value="Facebook">Facebook</option>
+          <option value="Telegram">Telegram</option>
+          <option value="Website">Website</option>
+        </select>
+       </div>
+      </div>
+
+      <!-- 11. Dependencies -->
+      <div class="form-group full-width">
         <label for="taskDependencies" class="form-label">Dependencies (Task IDs)</label>
         <input type="text" id="taskDependencies" class="form-input" placeholder="Comma-separated task IDs">
-       </div>
       </div>
 
      </div>
@@ -1116,6 +1128,7 @@
         endDate: apiTask.endDate || todayStr,
         assignee: apiTask.assignee || '',
         project: apiTask.project || '',
+        platform: apiTask.platform || '', // New Field
         progress: Number(apiTask.progress) || 0,
         tags: apiTask.tags || '',
         dependencies: apiTask.dependencies || '',
@@ -1133,9 +1146,10 @@
         startDate: task.startDate,
         endDate: task.endDate,
         project: task.project,
+        platform: task.platform, // New Field
         assignee: task.assignee,
         progress: Number(task.progress) || 0,
-        tags: task.tags || '',    // we don't use tags in UI, keep empty string
+        tags: task.tags || '',
         dependencies: task.dependencies,
         createdAt: task.createdAt
       };
@@ -1231,9 +1245,14 @@
         return;
       }
 
+      // Calculate Dates
       const allDates = filteredTasks.flatMap(t => [new Date(t.startDate), new Date(t.endDate)]);
-      const minDate = new Date(Math.min(...allDates));
-      const maxDate = new Date(Math.max(...allDates));
+      let minDate = new Date(Math.min(...allDates));
+      let maxDate = new Date(Math.max(...allDates));
+
+      // Buffer dates (1 day before, 5 days after) for better visual
+      minDate.setDate(minDate.getDate() - 1);
+      maxDate.setDate(maxDate.getDate() + 5);
 
       const daysDiff = Math.ceil((maxDate - minDate) / (1000 * 60 * 60 * 24)) + 1;
       const dateArray = [];
@@ -1243,49 +1262,71 @@
         dateArray.push(date);
       }
 
-      let html = '<div class="gantt-view"><div class="gantt-timeline">';
+      const COLUMN_WIDTH = 50; // Fixed width per day in pixels
+      const TOTAL_WIDTH = daysDiff * COLUMN_WIDTH;
 
-      html += '<div class="gantt-tasks">';
-      html += '<div class="gantt-header-row">Task Name</div>';
+      // Build HTML Structure
+      let html = `<div class="gantt-view">`;
+      html += `<div class="gantt-inner">`;
+
+      // Sidebar (Task Names)
+      html += `<div class="gantt-sidebar">`;
+      html += `<div class="gantt-sidebar-header">Task Name</div>`;
       filteredTasks.forEach(task => {
-        html += `<div class="gantt-task-row"><div class="gantt-task-name">${escapeHtml(task.title)}</div></div>`;
+        html += `<div class="gantt-sidebar-item" title="${escapeHtml(task.title)}">${escapeHtml(task.title)}</div>`;
       });
-      html += '</div>';
+      html += `</div>`; // End sidebar
 
-      html += '<div class="gantt-chart">';
-      html += '<div class="gantt-dates">';
+      // Chart Area
+      html += `<div class="gantt-chart-area">`;
+
+      // Timeline Header
+      html += `<div class="gantt-timeline-header" style="width: ${TOTAL_WIDTH}px;">`;
       dateArray.forEach(date => {
         html += `<div class="gantt-date-cell">${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>`;
       });
-      html += '</div>';
+      html += `</div>`;
 
-      html += '<div class="gantt-grid">';
+      // Body (Rows + Grid + Bars)
+      html += `<div class="gantt-body" style="width: ${TOTAL_WIDTH}px;">`;
+
+      // Grid Lines (Background)
+      html += `<div class="gantt-grid-lines">`;
       dateArray.forEach(() => {
-        html += '<div class="gantt-grid-column"></div>';
+        html += `<div class="gantt-grid-line"></div>`;
       });
-      html += '</div>';
+      html += `</div>`;
 
-      html += '<div class="gantt-bars">';
+      // Task Rows & Bars
       filteredTasks.forEach((task, index) => {
+        html += `<div class="gantt-row">`;
+        
         const taskStart = new Date(task.startDate);
         const taskEnd = new Date(task.endDate);
-        const startDay = Math.floor((taskStart - minDate) / (1000 * 60 * 60 * 24));
-        const duration = Math.ceil((taskEnd - taskStart) / (1000 * 60 * 60 * 24)) + 1;
+        
+        // Calculate position based on pixels relative to minDate
+        const startDayIndex = Math.floor((taskStart - minDate) / (1000 * 60 * 60 * 24));
+        const durationDays = Math.ceil((taskEnd - taskStart) / (1000 * 60 * 60 * 24)) + 1;
 
-        const leftPercent = (startDay / daysDiff) * 100;
-        const widthPercent = (duration / daysDiff) * 100;
-
+        const leftPos = startDayIndex * COLUMN_WIDTH;
+        const width = durationDays * COLUMN_WIDTH;
         const color = getPriorityColor(task.priority);
 
-        html += `<div class="gantt-bar-wrapper" style="top: ${index * 50}px;">
-          <div class="gantt-bar" onclick="openEditModalFromId('${task.id}')" style="left: ${leftPercent}%; width: ${widthPercent}%; background: ${color};">
-            ${escapeHtml(task.title)} (${task.progress}%)
-          </div>
-        </div>`;
-      });
-      html += '</div>';
+        html += `<div class="gantt-bar" 
+                      onclick="openEditModalFromId('${task.id}')" 
+                      style="left: ${leftPos}px; width: ${width}px; background: ${color};"
+                      title="${escapeHtml(task.title)}: ${taskStart.toLocaleDateString()} - ${taskEnd.toLocaleDateString()}">
+                    ${escapeHtml(task.title)} (${task.progress}%)
+                 </div>`;
 
-      html += '</div></div></div>';
+        html += `</div>`; // End row
+      });
+
+      html += `</div>`; // End body
+      html += `</div>`; // End chart area
+      html += `</div>`; // End inner
+      html += `</div>`; // End view
+
       container.innerHTML = html;
     }
 
@@ -1331,6 +1372,7 @@
             <span class="badge badge-status">${escapeHtml(task.status)}</span>
             <span class="badge badge-priority">${escapeHtml(task.priority)}</span>
             ${task.project ? `<span class="badge badge-project">${escapeHtml(task.project)}</span>` : ''}
+            ${task.platform ? `<span class="badge badge-platform">${escapeHtml(task.platform)}</span>` : ''}
           </div>
         </div>
         ${task.description ? `<p style="color: #718096; margin: 8px 0; white-space:pre-line;">${escapeHtml(task.description)}</p>` : ''}
@@ -1472,7 +1514,24 @@
               const maxBars = 3;
               dayTasks.slice(0, maxBars).forEach(task => {
                 const color = getPriorityColor(task.priority);
-                html += `<div class="event-bar" onclick="openEditModalFromId('${task.id}')" style="background: ${color};" title="${escapeHtml(task.title)}">${escapeHtml(task.title)}</div>`;
+                
+                // Note indicator
+                const hasNotes = task.description && task.description.trim().length > 0;
+                const noteIcon = hasNotes ? '<span class="note-icon">📝</span>' : '';
+                
+                // Platform tag
+                let platformTag = '';
+                if(task.platform) {
+                  // Abbreviate common platforms if space is tight, or use first 2 chars
+                  const shortPlat = task.platform.substring(0, 2);
+                  platformTag = `<span class="platform-tag">${shortPlat}</span>`;
+                }
+
+                html += `<div class="event-bar" onclick="openEditModalFromId('${task.id}')" style="background: ${color};" title="${escapeHtml(task.title)}">
+                  ${platformTag}
+                  ${noteIcon}
+                  ${escapeHtml(task.title)}
+                </div>`;
               });
 
               if (dayTasks.length > maxBars) {
@@ -1610,6 +1669,7 @@
       document.getElementById('taskStartDate').value = task.startDate;
       document.getElementById('taskEndDate').value = task.endDate;
       document.getElementById('taskProject').value = task.project || '';
+      document.getElementById('taskPlatform').value = task.platform || ''; // Set Platform
       document.getElementById('taskAssignee').value = task.assignee || '';
       document.getElementById('taskProgress').value = task.progress || 0;
       document.getElementById('taskDependencies').value = task.dependencies || '';
@@ -1784,10 +1844,11 @@
         endDate: document.getElementById('taskEndDate').value,
         assignee: document.getElementById('taskAssignee').value,
         project: document.getElementById('taskProject').value,
+        platform: document.getElementById('taskPlatform').value, // New Field
         parentTask: '',
         dependencies: document.getElementById('taskDependencies').value,
         progress: parseInt(document.getElementById('taskProgress').value) || 0,
-        tags: '', // removed from UI
+        tags: '', 
         createdAt: editingTask ? editingTask.createdAt : new Date().toISOString()
       };
 
